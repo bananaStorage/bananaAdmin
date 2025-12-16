@@ -138,16 +138,16 @@ export default function ProductsScreen() {
   return (
     <main className="p-6 space-y-6">
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-semibold">상품 관리</h1>
+        <h1 className="text-2xl font-semibold">콘텐츠 관리</h1>
 
-        {/* 상품 등록 버튼 + 모달 */}
+        {/* 콘텐츠 등록 버튼 + 모달 */}
         <Dialog open={openCreate} onOpenChange={setOpenCreate}>
           <DialogTrigger asChild>
-            <Button>상품 등록</Button>
+            <Button>콘텐츠 등록</Button>
           </DialogTrigger>
           <DialogContent className="max-w-lg">
             <DialogHeader>
-              <DialogTitle>상품 등록</DialogTitle>
+              <DialogTitle>콘텐츠 등록</DialogTitle>
             </DialogHeader>
             <ProductForm submitText="등록" onSubmit={handleCreate} />
           </DialogContent>
@@ -175,7 +175,7 @@ export default function ProductsScreen() {
                   colSpan={5}
                   className="text-center py-10 text-muted-foreground"
                 >
-                  {loading ? "불러오는 중..." : "등록된 상품이 없습니다."}
+                  {loading ? "불러오는 중..." : "등록된 콘텐츠가 없습니다."}
                 </TableCell>
               </TableRow>
             )}
@@ -227,7 +227,7 @@ export default function ProductsScreen() {
       >
         <DialogContent className="max-w-lg">
           <DialogHeader>
-            <DialogTitle>상품 수정</DialogTitle>
+            <DialogTitle>콘텐츠 수정</DialogTitle>
           </DialogHeader>
           {editing && (
             <ProductForm
@@ -245,7 +245,7 @@ export default function ProductsScreen() {
           <AlertDialogHeader>
             <AlertDialogTitle>정말 삭제하시겠습니까?</AlertDialogTitle>
             <AlertDialogDescription>
-              이 작업은 되돌릴 수 없습니다. 해당 상품이 목록에서 제거됩니다.
+              이 작업은 되돌릴 수 없습니다. 해당 콘텐츠가 목록에서 제거됩니다.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

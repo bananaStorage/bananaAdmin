@@ -34,7 +34,7 @@ const schema = z.object({
 export default function LoginForm() {
   const router = useRouter();
   const sp = useSearchParams();
-  const redirect = sp.get("redirect") || "/admin/products";
+  const redirect = sp.get("redirect") || "/admin/dashboard";
   const [serverError, setServerError] = useState("");
 
   const form = useForm({
@@ -43,21 +43,30 @@ export default function LoginForm() {
   });
 
   const onSubmit = async (values) => {
-    console.log(values);
     setServerError("");
-    // TODO: 로그인 로직 추가
-    // const res = await fetch("/api/auth/login", {
-    //   method: "POST",
-    //   headers: { "Content-Type": "application/json" },
-    //   body: JSON.stringify(values),
-    // });
-
-    // if (!res.ok) {
-    //   const data = await res.json().catch(() => ({}));
-    //   setServerError(data?.error ?? "로그인에 실패했습니다.");
-    //   return;
-    // }
-    router.replace(redirect);
+    try {
+      console.log("🔐 로그인 시도:", values.username);
+      
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_BASE}/api/admin/auth/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: "include",
+        body: JSON.stringify({ id: values.username }),
+      });
+      
+      if (res.ok) {
+        const json = await res.json();
+        console.log("✅ 로그인 응답:", json);
+        console.log("🚀 리다이렉트 시도:", redirect);
+        router.replace(redirect);
+      } else {
+        console.error("❌ 로그인 실패:", res.status);
+        setServerError("로그인에 실패했습니다.");
+      }
+    } catch (e) {
+      console.error("❌ 로그인 실패:", e);
+      setServerError(e?.message || "로그인에 실패했습니다.");
+    }
   };
 
   return (

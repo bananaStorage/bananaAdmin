@@ -16,22 +16,32 @@ export default function AdminGuard({ children }) {
       return;
     }
 
-    // 토큰 기반(빠른 구축):
-    const token =
-      typeof window !== "undefined"
-        ? localStorage.getItem("banana_token")
-        : null;
-    if (!token) {
-      const redirect = pathname || "/products";
-      router.replace(`/login?redirect=${encodeURIComponent(redirect)}`);
-      return;
-    }
-
-    // 서버 세션 기반일 경우(권장): 필요 시 /auth/me 같은 엔드포인트로 검증
-    // fetch(`${process.env.NEXT_PUBLIC_API_BASE}/auth/me`, { credentials: "include" })
-    //  .then(r => r.ok ? setOk(true) : router.replace(`/login?redirect=${encodeURIComponent(pathname)}`));
-
-    setOk(true);
+    const verify = async () => {
+      try {
+        console.log("🔐 AdminGuard 인증 검증 시작");
+        
+        const res = await fetch(`${process.env.NEXT_PUBLIC_API_BASE}/api/admin/auth/verify`, {
+          credentials: "include",
+          cache: "no-store",
+        });
+        
+        if (res.ok) {
+          console.log("✅ AdminGuard 인증 검증 성공");
+          setOk(true);
+        } else {
+          console.error("❌ AdminGuard 인증 검증 실패:", res.status);
+          const redirect = pathname || "/admin/dashboard";
+          console.log("🚫 검증 실패, 로그인으로 리다이렉트:", redirect);
+          router.replace(`/public/login?redirect=${encodeURIComponent(redirect)}`);
+        }
+      } catch (error) {
+        console.error("❌ AdminGuard 인증 검증 에러:", error);
+        const redirect = pathname || "/admin/dashboard";
+        console.log("🚫 검증 에러, 로그인으로 리다이렉트:", redirect);
+        router.replace(`/public/login?redirect=${encodeURIComponent(redirect)}`);
+      }
+    };
+    verify();
   }, [router, pathname]);
 
   if (!ok) return null; // or 로딩 스피너
